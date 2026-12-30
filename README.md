@@ -4,8 +4,6 @@
 
 SecureClient est une application web de gestion des clients créée dans le cadre du Master IRISTI à la FST Settat. Le projet explore la défense en profondeur d'une application conteneurisée, de la gestion des secrets à la reprise après incident.
 
-> Ce dépôt est une version portfolio documentaire. Le code applicatif complet, les identifiants, les données clients et les sauvegardes ne sont pas publiés.
-
 ## Architecture
 
 ```mermaid
@@ -58,11 +56,6 @@ Résultats historiques documentés lors de la soutenance, dans un environnement 
 | Identifiants dynamiques de démonstration | TTL 60 s ; ancien accès refusé après expiration |
 
 L'absence de détection critique ne signifie pas que l'image est exempte de failles. Le RTO mesuré concerne le scénario de test présenté, pas une garantie en production ; le RPO est un objectif fondé sur la planification horaire des sauvegardes.
-
-## Documentation
-
-- [Architecture et contrôles de sécurité](architecture.md)
-- [Sauvegarde et plan de reprise d'activité](disaster-recovery.md)
 
 ## Travaux futurs
 
