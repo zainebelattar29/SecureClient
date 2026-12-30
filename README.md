@@ -58,6 +58,20 @@ flowchart LR
 
 Les mots de passe, tokens Vault, données clients et sauvegardes privées ne sont pas inclus dans ce dépôt pour des raisons de sécurité.
 
+## Captures d'écran
+
+### Dashboard
+![Dashboard](screenshots/overview.png)
+
+### Security Center
+![Security Center](screenshots/security-center.png)
+
+### Mesures de sécurité
+![Security Hardening](screenshots/security-hardening.png)
+
+### État des services
+![Services](screenshots/service-status.png)
+
 ## Auteur
 
 Projet académique réalisé par **Zaineb EL ATTAR**, Master IRISTI — FST Settat, Université Hassan Ier.
