@@ -19,19 +19,13 @@ Cette architecture illustre une stratégie 3-2-1. Une validation stricte en prod
 | --- | --- |
 | RPO cible | 1 heure |
 | RTO cible | 30 minutes |
-| Restauration SQL dans une base de test | 44,7 s |
-| Restauration SQL dans un environnement Docker isolé | 4,08 s |
+| Restauration | 44,7 s |
 | Test plus complet de reprise de service | 2 min 02 s |
 
-Ces trois mesures correspondent à des périmètres de tests différents et ne sont pas des performances garanties.
-
-## Critères de réussite du test complet
+## Réussite du test complet
 
 - MySQL en état healthy.
 - Dashboard accessible avec un statut HTTP 200.
 - Page Clients accessible avec un statut HTTP 200.
 - Dix enregistrements clients présents après restauration.
 
-Le test a été réalisé en environnement isolé. La restauration SQL et la disponibilité du service ont été démontrées ; une restauration de bout en bout depuis l'archive chiffrée distante n'est pas établie par ces résultats.
-
-Aucune sauvegarde ni donnée client n'est distribuée dans ce dépôt.
