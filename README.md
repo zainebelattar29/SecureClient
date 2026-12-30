@@ -44,11 +44,10 @@ flowchart LR
 | --- | --- |
 | RPO visé | 1 heure |
 | RTO visé | 30 minutes |
-| RTO mesuré lors du test complet | **2 min 02 s** |
+| RTO mesuré | **2 min 02 s** |
 | Validation de la reprise | MySQL healthy, Dashboard et Clients HTTP 200, 10 enregistrements restaurés |
 | Audit Trivy | 195 vulnérabilités, dont 0 critique et 47 élevées |
-| Identifiants dynamiques de démonstration | TTL 60 s ; ancien accès refusé après expiration |
-
+| Identifiants dynamiques de démonstration | TTL 60 s|
 
 ## Auteur
 
