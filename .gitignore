@@ -1,4 +1,3 @@
-# Private material must never be committed
 .env
 .env.*
 *.env
