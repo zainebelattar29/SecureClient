@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureClient - Infrastructure</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="sc-infrastructure">
+
+    <nav class="inf-navbar">
+        <a href="{{ url_for('dashboard') }}" class="inf-brand">
+            <span class="inf-brand-mark">S</span>
+            <span>Secure<span>Client</span></span>
+        </a>
+
+        <div class="inf-nav-links">
+            <a href="{{ url_for('dashboard') }}">Overview</a>
+            <a href="{{ url_for('clients') }}">Clients</a>
+            <a href="{{ url_for('security') }}">Security</a>
+            <a href="{{ url_for('infrastructure') }}" class="active">Infrastructure</a>
+            <a href="{{ url_for('monitoring') }}">Monitoring</a>
+            <a href="{{ url_for('backup') }}">Backup & PRA</a>
+        </div>
+
+        <div class="inf-user">
+    <span class="inf-avatar">A</span>
+    <span>{{ username }}</span>
+    <form method="POST" action="{{ url_for('logout') }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" style="background:none; border:0; color:inherit; font:inherit; cursor:pointer;">
+            Logout ↗
+        </button>
+    </form>
+</div>
+    </nav>
+
+    <main class="inf-container">
+
+        <section class="inf-heading">
+            <div>
+                <span class="inf-eyebrow">CLOUD PLATFORM / RESOURCES</span>
+                <h1>Infrastructure <span>Center</span></h1>
+                <p>Vue globale des conteneurs Docker et des ressources de SecureClient.</p>
+            </div>
+
+            <div class="inf-snapshot">
+                <span class="inf-snapshot-icon">▦</span>
+                <div>
+                    <strong>DOCKER ENVIRONMENT</strong>
+                    <small>Infrastructure snapshot</small>
+                </div>
+            </div>
+        </section>
+
+        {% if error %}
+        <section class="inf-error">
+            <span class="inf-error-icon">!</span>
+            <div>
+                <strong>Collecte des données indisponible</strong>
+                <p>{{ error }}</p>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="inf-overview">
+            <div class="inf-intro-card">
+                <span class="inf-card-kicker">INFRASTRUCTURE OVERVIEW</span>
+                <h2>Docker<br><span>Environment</span></h2>
+                <p>État global des ressources conteneurisées.</p>
+                <div class="inf-intro-bottom">
+                    <span class="inf-intro-line"></span>
+                    <span>CONTAINER MANAGEMENT</span>
+                </div>
+                <div class="inf-decoration">D</div>
+            </div>
+
+            <div class="inf-stat-card">
+                <div class="inf-stat-top">
+                    <span class="inf-stat-icon inf-icon-dark">▦</span>
+                    <span class="inf-stat-caption">INVENTORY</span>
+                </div>
+                <small>Total Containers</small>
+                <strong>{{ containers|length }}</strong>
+                <span class="inf-stat-description">Conteneurs détectés</span>
+                <div class="inf-stat-bottom">
+                    <span>Ressources recensées</span>
+                    <span>01</span>
+                </div>
+            </div>
+
+            <div class="inf-stat-card">
+                <div class="inf-stat-top">
+                    <span class="inf-stat-icon inf-icon-green">✓</span>
+                    <span class="inf-stat-caption">OPERATIONAL</span>
+                </div>
+                <small>Running</small>
+                <strong class="inf-green">{{ running_count }}</strong>
+                <span class="inf-stat-description">Conteneurs actifs</span>
+                <div class="inf-stat-bottom">
+                    <span>État running</span>
+                    <span>02</span>
+                </div>
+            </div>
+
+            <div class="inf-stat-card">
+                <div class="inf-stat-top">
+                    <span class="inf-stat-icon inf-icon-red">!</span>
+                    <span class="inf-stat-caption">ATTENTION</span>
+                </div>
+                <small>Stopped / Other</small>
+                <strong class="inf-red">{{ stopped_count }}</strong>
+                <span class="inf-stat-description">Conteneurs non actifs</span>
+                <div class="inf-stat-bottom">
+                    <span>État non running</span>
+                    <span>03</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="inf-main-panel">
+
+            <div class="inf-panel-heading">
+                <div>
+                    <span class="inf-eyebrow">CONTAINER INVENTORY / 01</span>
+                    <h2>Docker Containers</h2>
+                    <p>Informations collectées depuis l'environnement Docker.</p>
+                </div>
+
+                <span class="inf-table-tag">
+                    <span></span> SNAPSHOT
+                </span>
+            </div>
+
+            <div class="inf-table-summary">
+                <div>
+                    <strong>{{ containers|length }}</strong>
+                    <span>Conteneurs répertoriés</span>
+                </div>
+                <div class="inf-summary-separator"></div>
+                <div>
+                    <strong class="inf-green">{{ running_count }}</strong>
+                    <span>En fonctionnement</span>
+                </div>
+                <div class="inf-summary-separator"></div>
+                <div>
+                    <strong class="inf-red">{{ stopped_count }}</strong>
+                    <span>Non actifs</span>
+                </div>
+            </div>
+
+            <div class="inf-table-scroll">
+                <table class="inf-table">
+                    <thead>
+                        <tr>
+                            <th>CONTAINER</th>
+                            <th>IMAGE</th>
+                            <th>STATE</th>
+                            <th>CPU</th>
+                            <th>MEMORY</th>
+                            <th>NETWORK I/O</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for container in containers %}
+                        <tr>
+                            <td>
+                                <div class="inf-container-name">
+                                    <span class="inf-container-symbol">▣</span>
+                                    <strong>{{ container.name|default('—') }}</strong>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="inf-image-name">{{ container.image|default('—') }}</span>
+                            </td>
+
+                            <td>
+                                {% if container.state == 'running' %}
+                                    <span class="inf-state inf-state-running">
+                                        <span></span> Running
+                                    </span>
+                                {% else %}
+                                    <span class="inf-state inf-state-stopped">
+                                        <span></span> {{ container.state|default('Unknown') }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="inf-metric">{{ container.cpu|default('—', true) }}</td>
+
+                            <td>
+                                <strong class="inf-memory-value">{{ container.memory|default('—', true) }}</strong>
+                                {% if container.memory_pct %}
+                                    <small class="inf-memory-pct">{{ container.memory_pct }}</small>
+                                {% endif %}
+                            </td>
+
+                            <td class="inf-network-value">{{ container.network|default('—', true) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="inf-empty">
+                                <span>▦</span>
+                                <strong>Aucun conteneur disponible</strong>
+                                <small>Les données Docker ne sont pas disponibles pour le moment.</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="inf-collection-footer">
+                <div>
+                    <span class="inf-collection-dot"></span>
+                    <span>Dernière collecte</span>
+                    <strong>{{ generated_at|default('Non disponible', true) }}</strong>
+                </div>
+                <span class="inf-snapshot-note">Instantané — Pas de monitoring en temps réel</span>
+            </div>
+
+        </section>
+
+        <section class="inf-note">
+            <span class="inf-note-icon">i</span>
+            <div>
+                <strong>À propos des données</strong>
+                <p>Les métriques CPU, mémoire et réseau correspondent au dernier instantané collecté depuis Docker. Elles ne représentent pas une surveillance continue.</p>
+            </div>
+        </section>
+
+        <footer class="inf-footer">
+            <span>SecureClient © 2026</span>
+            <span>Cloud Security & Infrastructure Management</span>
+        </footer>
+
+    </main>
+</body>
+</html>

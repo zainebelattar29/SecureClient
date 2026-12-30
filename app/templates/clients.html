@@ -1,0 +1,213 @@
+html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureClient - Clients</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="sc-clients">
+
+    <nav class="clients-navbar">
+        <a href="{{ url_for('dashboard') }}" class="clients-brand">
+            <span class="clients-brand-icon">S</span>
+            <span>Secure<span>Client</span></span>
+        </a>
+
+        <div class="clients-nav-links">
+            <a href="{{ url_for('dashboard') }}">Overview</a>
+            <a href="{{ url_for('clients') }}" class="current">Clients</a>
+        </div>
+
+        <div class="clients-nav-user">
+            <span class="clients-user-avatar">A</span>
+            <span>{{ session.username }}</span>
+            <form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="sc-logout">Déconnexion</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="clients-main">
+
+        <header class="clients-heading">
+            <div>
+                <span class="clients-eyebrow">GESTION COMMERCIALE</span>
+                <h1>Gestion des clients</h1>
+                <p>Centralisez les informations et gérez votre portefeuille clients.</p>
+            </div>
+            <div class="clients-heading-mark">CRM / 01</div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="clients-stats">
+            <div class="clients-stat-card">
+                <span class="clients-stat-label">TOTAL CLIENTS</span>
+                <strong>{{ clients|length }}</strong>
+                <span class="clients-stat-note">Clients enregistrés</span>
+            </div>
+            <div class="clients-stat-card clients-stat-highlight">
+                <span class="clients-stat-label">ESPACE CLIENTS</span>
+                <strong>CRM</strong>
+                <span class="clients-stat-note">Gestion centralisée</span>
+            </div>
+            <div class="clients-stat-card">
+                <span class="clients-stat-label">ACCÈS</span>
+                <strong>ADMIN</strong>
+                <span class="clients-stat-note">Espace sécurisé</span>
+            </div>
+        </section>
+
+        <section class="clients-content-grid">
+
+            <section class="clients-form-panel">
+                <div class="clients-panel-heading">
+                    <div>
+                        <span class="clients-section-index">01 / NOUVEL ENREGISTREMENT</span>
+                        <h2>Ajouter un client</h2>
+                    </div>
+                    <span class="clients-panel-symbol">+</span>
+                </div>
+
+                <p class="clients-panel-description">
+                    Saisissez les coordonnées du nouveau client.
+                </p>
+
+                <form class="clients-new-form" method="POST"
+                      action="{{ url_for('add_client') }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <label>Nom</label>
+                    <input class="form-control" type="text"
+                           name="nom" placeholder="Nom du client" required>
+
+                    <label>Prénom</label>
+                    <input class="form-control" type="text"
+                           name="prenom" placeholder="Prénom du client" required>
+
+                    <label>Adresse email</label>
+                    <input class="form-control" type="email"
+                           name="email" placeholder="exemple@email.com" required>
+
+                    <label>Téléphone <span>(facultatif)</span></label>
+                    <input class="form-control" type="text"
+                           name="telephone" placeholder="+212 ...">
+
+                    <button class="clients-submit-btn" type="submit">
+                        <span>+</span> Enregistrer le client
+                    </button>
+                </form>
+            </section>
+
+            <section class="clients-list-panel">
+                <div class="clients-panel-heading clients-list-heading">
+                    <div>
+                        <span class="clients-section-index">02 / BASE DE DONNÉES</span>
+                        <h2>Répertoire clients</h2>
+                    </div>
+                    <span class="clients-count">{{ clients|length }} CLIENT(S)</span>
+                </div>
+
+                <div class="clients-search-box">
+                    <span>⌕</span>
+                    <input type="search" id="clientSearch"
+                           placeholder="Rechercher par nom, email, téléphone...">
+                </div>
+
+                <div class="clients-table-container">
+                    <table class="clients-table" id="clientsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>CLIENT</th>
+                                <th>COORDONNÉES</th>
+                                <th>TÉLÉPHONE</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for client in clients %}
+                            <tr>
+                                <td><span class="clients-id">#{{ client.id }}</span></td>
+                                <td>
+                                    <div class="clients-person">
+                                        <span class="clients-person-avatar">{{ client.prenom[:1] }}{{ client.nom[:1] }}</span>
+                                        <span>
+                                            <strong>{{ client.prenom }} {{ client.nom }}</strong>
+                                            <small>Client enregistré</small>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>{{ client.email }}</td>
+                                <td>{{ client.telephone or '-' }}</td>
+                                <td>
+                                    <div class="clients-actions">
+                                        <a class="clients-edit-btn"
+                                           href="{{ url_for('edit_client', client_id=client.id) }}">
+                                            Modifier
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{{ url_for('delete_client', client_id=client.id) }}"
+                                              onsubmit="return confirm('Voulez-vous supprimer ce client ?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button class="clients-delete-btn" type="submit">
+                                                Supprimer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="clients-empty">
+                                    <strong>Aucun client enregistré</strong>
+                                    <span>Ajoutez votre premier client avec le formulaire.</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="clients-table-footer">
+                    <span>SECURECLIENT / REGISTRE CLIENTS</span>
+                    <span>{{ clients|length }} résultat(s)</span>
+                </div>
+            </section>
+
+        </section>
+
+        <footer class="clients-footer">
+            <span>SECURECLIENT © 2026</span>
+            <span>Gestion sécurisée des clients</span>
+        </footer>
+
+    </main>
+
+    <script>
+        const searchInput = document.getElementById("clientSearch");
+
+        searchInput.addEventListener("input", function () {
+            const value = this.value.toLowerCase();
+            const rows = document.querySelectorAll("#clientsTable tbody tr");
+
+            rows.forEach(function (row) {
+                row.style.display =
+                    row.innerText.toLowerCase().includes(value) ? "" : "none";
+            });
+        });
+    </script>
+
+</body>
+</html>

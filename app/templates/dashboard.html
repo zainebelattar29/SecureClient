@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureClient — Cloud Security Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="sc-dashboard">
+
+    <nav class="sc-navbar">
+        <a href="{{ url_for('dashboard') }}" class="sc-brand">
+            <span class="sc-brand-mark">S</span>
+            <span>Secure<span>Client</span></span>
+        </a>
+
+        <div class="sc-nav-links">
+            <a href="{{ url_for('dashboard') }}" class="sc-nav-item active">Overview</a>
+            <a href="{{ url_for('clients') }}" class="sc-nav-item">Clients</a>
+            <a href="{{ url_for('security') }}" class="sc-nav-item">Security</a>
+            <a href="{{ url_for('infrastructure') }}" class="sc-nav-item">Infrastructure</a>
+            <a href="{{ url_for('deployments') }}" class="sc-nav-item">Deployments</a>
+            <a href="{{ url_for('monitoring') }}" class="sc-nav-item">Monitoring</a>
+            <a href="{{ url_for('backup') }}" class="sc-nav-item">Backup & PRA</a>
+        </div>
+
+        <div class="sc-account">
+            <div class="sc-avatar">A</div>
+            <span>{{ username }}</span>
+<form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="sc-logout">Logout ↗</button>
+</form>
+        </div>
+    </nav>
+
+    <main class="sc-main">
+
+        <section class="sc-page-heading">
+            <div>
+                <p class="sc-eyebrow">CLOUD SECURITY PLATFORM / OVERVIEW</p>
+                <h1>Votre environnement,<br><span>sous contrôle.</span></h1>
+                <p class="sc-heading-description">
+                    Une vision centralisée de vos clients, de votre infrastructure
+                    et de la sécurité de votre plateforme.
+                </p>
+            </div>
+
+            <div class="sc-date-card">
+                <span class="sc-date-label">ESPACE DE TRAVAIL</span>
+                <strong>SecureClient</strong>
+                <span class="sc-date-caption">Cloud Security Console</span>
+            </div>
+        </section>
+
+        <section class="sc-welcome-panel">
+            <div class="sc-welcome-content">
+                <span class="sc-pill">ADMIN WORKSPACE</span>
+                <h2>Bienvenue, {{ username }}.</h2>
+                <p>
+                    Retrouvez les outils essentiels pour administrer les clients,
+                    contrôler les services et suivre la sécurité de votre environnement.
+                </p>
+                <a href="{{ url_for('clients') }}" class="sc-main-button">
+                    Explorer les clients <span>→</span>
+                </a>
+            </div>
+
+            <div class="sc-visual">
+                <div class="sc-orbit sc-orbit-one"></div>
+                <div class="sc-orbit sc-orbit-two"></div>
+                <div class="sc-visual-core">SC</div>
+                <span class="sc-visual-caption">SECURE BY DESIGN</span>
+            </div>
+        </section>
+
+        <section class="sc-section">
+            <div class="sc-section-heading">
+                <div>
+                    <p class="sc-eyebrow">PLATFORM MODULES</p>
+                    <h2>Votre espace de gestion</h2>
+                </div>
+                <span class="sc-section-count">07 MODULES</span>
+            </div>
+
+            <div class="sc-module-grid">
+
+                <a href="{{ url_for('clients') }}" class="sc-module sc-module-featured">
+                    <div class="sc-module-top">
+                        <span class="sc-module-icon">01</span>
+                        <span class="sc-module-arrow">↗</span>
+                    </div>
+                    <p class="sc-module-category">CUSTOMER MANAGEMENT</p>
+                    <h3>Gestion des clients</h3>
+                    <p class="sc-module-description">
+                        Consultez, ajoutez et gérez les informations de vos clients
+                        depuis un espace centralisé.
+                    </p>
+                    <span class="sc-module-link">Accéder au module →</span>
+                </a>
+
+                <a href="{{ url_for('security') }}" class="sc-module">
+                    <div class="sc-module-top">
+                        <span class="sc-module-icon">02</span>
+                        <span class="sc-module-arrow">↗</span>
+                    </div>
+                    <p class="sc-module-category">PROTECTION</p>
+                    <h3>Security Center</h3>
+                    <p class="sc-module-description">
+                        Contrôles de sécurité, secrets et analyse des vulnérabilités.
+                    </p>
+                    <span class="sc-module-link">Explorer →</span>
+                </a>
+
+                <a href="{{ url_for('infrastructure') }}" class="sc-module">
+                    <div class="sc-module-top">
+                        <span class="sc-module-icon">03</span>
+                        <span class="sc-module-arrow">↗</span>
+                    </div>
+                    <p class="sc-module-category">CLOUD ENVIRONMENT</p>
+                    <h3>Infrastructure</h3>
+                    <p class="sc-module-description">
+                        Visualisez l'environnement conteneurisé et ses composants.
+                    </p>
+                    <span class="sc-module-link">Explorer →</span>
+                </a>
+
+                <a href="{{ url_for('deployments') }}" class="sc-module">
+                    <div class="sc-module-top">
+                        <span class="sc-module-icon">04</span>
+                        <span class="sc-module-arrow">↗</span>
+                    </div>
+                    <p class="sc-module-category">DELIVERY</p>
+                    <h3>Deployments</h3>
+                    <p class="sc-module-description">
+                        Consultez l'architecture de déploiement et les mesures
+                        de sécurité Docker.
+                    </p>
+                    <span class="sc-module-link">Explorer →</span>
+                </a>
+
+                <a href="{{ url_for('monitoring') }}" class="sc-module">
+                    <div class="sc-module-top">
+                        <span class="sc-module-icon">05</span>
+                        <span class="sc-module-arrow">↗</span>
+                    </div>
+                    <p class="sc-module-category">OBSERVABILITY</p>
+                    <h3>Monitoring</h3>
+                    <p class="sc-module-description">
+                        Suivez les informations de supervision et l'état
+                        des composants.
+                    </p>
+                    <span class="sc-module-link">Explorer →</span>
+                </a>
+
+                <a href="{{ url_for('backup') }}" class="sc-module">
+                    <div class="sc-module-top">
+                        <span class="sc-module-icon">06</span>
+                        <span class="sc-module-arrow">↗</span>
+                    </div>
+                    <p class="sc-module-category">BUSINESS CONTINUITY</p>
+                    <h3>Backup & PRA</h3>
+                    <p class="sc-module-description">
+                        Sauvegarde, restauration et préparation du plan
+                        de reprise d'activité.
+                    </p>
+                    <span class="sc-module-link">Explorer →</span>
+                </a>
+
+                <div class="sc-module sc-vault-module">
+                    <div class="sc-module-top">
+                        <span class="sc-module-icon">07</span>
+                        <span class="sc-vault-status">CONFIGURÉ</span>
+                    </div>
+                    <p class="sc-module-category">SECRETS MANAGEMENT</p>
+                    <h3>HashiCorp Vault</h3>
+                    <p class="sc-module-description">
+                        Gestion centralisée des identifiants MySQL.
+                        L'application récupère sa configuration depuis Vault.
+                    </p>
+                    <span class="sc-vault-note">Intégration configurée</span>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="sc-footer">
+            <span>SecureClient © 2026</span>
+            <span>Cloud Security & Infrastructure Management</span>
+        </footer>
+
+    </main>
+
+</body>
+</html>

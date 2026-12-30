@@ -1,0 +1,258 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureClient - Backup & PRA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="sc-backup">
+
+<nav class="sc-navbar">
+    <a href="{{ url_for('dashboard') }}" class="sc-brand">
+        <span class="sc-brand-mark">S</span>
+        <span>Secure<span>Client</span></span>
+    </a>
+
+    <div class="sc-nav-links">
+        <a href="{{ url_for('dashboard') }}">Overview</a>
+        <a href="{{ url_for('clients') }}">Clients</a>
+        <a href="{{ url_for('security') }}">Security</a>
+        <a href="{{ url_for('infrastructure') }}">Infrastructure</a>
+        <a href="{{ url_for('monitoring') }}">Monitoring</a>
+        <a href="{{ url_for('backup') }}" class="active">Backup & PRA</a>
+    </div>
+
+    <div class="sc-nav-user">
+        <span class="sc-user-avatar">A</span>
+        <span>{{ username }}</span>
+<form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="sc-logout">Logout ↗</button>
+</form>    </div>
+</nav>
+
+<main class="bkp-page">
+
+    <header class="bkp-hero">
+        <div>
+            <span class="bkp-eyebrow">BUSINESS CONTINUITY / DATA PROTECTION</span>
+            <h1>Backup <span>& Recovery.</span></h1>
+            <p>Protection des données, suivi des sauvegardes et vérification de la restauration.</p>
+        </div>
+        <div class="bkp-hero-mark">
+            <span>↻</span>
+            <small>BACKUP<br> & PRA</small>
+        </div>
+    </header>
+
+    {% if backup_error %}
+    <div class="bkp-error">
+        <strong>Information de sauvegarde</strong>
+        <p>{{ backup_error }}</p>
+    </div>
+    {% endif %}
+
+    <section class="bkp-section-heading">
+        <div>
+            <span>01 / BACKUP STATUS</span>
+            <h2>Vue générale des sauvegardes</h2>
+            <p>État actuel des opérations de protection des données.</p>
+        </div>
+    </section>
+
+    <section class="bkp-stats">
+
+        <article class="bkp-stat bkp-stat-primary">
+            <div class="bkp-stat-top">
+                <span>Nombre de sauvegardes</span>
+                <span class="bkp-stat-icon">▤</span>
+            </div>
+            <strong>{{ backup_status.backup_count }}</strong>
+            <small>Fichiers de sauvegarde disponibles</small>
+            <span class="bkp-stat-caption">BACKUP INVENTORY</span>
+        </article>
+
+        <article class="bkp-stat">
+            <div class="bkp-stat-top">
+                <span>Test de restauration</span>
+                <span class="bkp-stat-icon">↻</span>
+            </div>
+            <strong class="{% if backup_status.restore_test == 'SUCCESS' %}bkp-success-text{% else %}bkp-neutral-text{% endif %}">
+                {{ "Réussi" if backup_status.restore_test == "SUCCESS" else "Non testé" }}
+            </strong>
+            <small>Résultat du dernier test</small>
+            <span class="bkp-stat-caption">RESTORE VALIDATION</span>
+        </article>
+
+        <article class="bkp-stat">
+            <div class="bkp-stat-top">
+                <span>Données restaurées</span>
+                <span class="bkp-stat-icon">▦</span>
+            </div>
+            <strong>{{ backup_status.restored_records }}</strong>
+            <small>Enregistrements récupérés</small>
+            <span class="bkp-stat-caption">RECOVERED RECORDS</span>
+        </article>
+
+    </section>
+
+    <section class="bkp-section-heading">
+        <div>
+            <span>02 / DISASTER RECOVERY</span>
+            <h2>Plan de reprise d'activité</h2>
+            <p>Objectifs de continuité proposés pour l'environnement de démonstration.</p>
+        </div>
+    </section>
+
+    <section class="bkp-pra-grid">
+
+        <article class="bkp-pra-card">
+            <div class="bkp-pra-icon">◷</div>
+            <span>RECOVERY POINT OBJECTIVE</span>
+            <strong>1 <small>h</small></strong>
+            <p>Perte maximale de données visée en cas d'incident.</p>
+            <div class="bkp-pra-line"></div>
+            <small class="bkp-pra-target">RPO CIBLE</small>
+        </article>
+
+        <article class="bkp-pra-card">
+            <div class="bkp-pra-icon">⏱</div>
+            <span>RECOVERY TIME OBJECTIVE</span>
+            <strong>30 <small>min</small></strong>
+            <p>Durée cible pour rétablir le service.</p>
+            <div class="bkp-pra-line"></div>
+            <small class="bkp-pra-target">RTO CIBLE</small>
+        </article>
+
+        <article class="bkp-pra-card bkp-strategy-card">
+            <div class="bkp-pra-icon">▤</div>
+            <span>BACKUP STRATEGY</span>
+            <strong>SQL Backup</strong>
+            <p>Stratégie de sauvegarde utilisée dans cette démonstration.</p>
+            <div class="bkp-pra-line"></div>
+            <small class="bkp-pra-target">DATABASE PROTECTION</small>
+        </article>
+
+    </section>
+
+    <section class="bkp-section-heading bkp-history-heading">
+        <div>
+            <span>03 / BACKUP HISTORY</span>
+            <h2>Historique des sauvegardes</h2>
+            <p>Inventaire des fichiers disponibles et informations d'intégrité.</p>
+        </div>
+        <span class="bkp-history-count">{{ backups|length }} fichier(s)</span>
+    </section>
+
+    {% if backups %}
+    <section class="bkp-table-panel">
+        <div class="bkp-table-top">
+            <div>
+                <h3>Backup archive</h3>
+                <p>Fichiers de sauvegarde détectés</p>
+            </div>
+            <span class="bkp-archive-label">ARCHIVE INVENTORY</span>
+        </div>
+
+        <div class="bkp-table-wrap">
+            <table class="bkp-table">
+                <thead>
+                    <tr>
+                        <th>FICHIER</th>
+                        <th>TAILLE</th>
+                        <th>DATE</th>
+                        <th>EMPREINTE SHA-256</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in backups %}
+                    <tr>
+                        <td>
+                            <div class="bkp-file-name">
+                                <span class="bkp-file-icon">▤</span>
+                                <strong>{{ item.name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ "%.2f"|format(item.size_bytes / 1024) }} KB</td>
+                        <td>{{ item.last_modified }}</td>
+                        <td>
+                            <code class="bkp-hash" title="{{ item.sha256 }}">
+                                {{ item.sha256[:16] }}...
+                            </code>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="bkp-table-footer">
+            <span>SHA-256 · Contrôle d'intégrité des fichiers</span>
+            <span>{{ backups|length }} sauvegarde(s) répertoriée(s)</span>
+        </div>
+    </section>
+    {% else %}
+    <div class="bkp-empty">
+        <span>▤</span>
+        <strong>Aucune sauvegarde disponible</strong>
+        <p>Aucun fichier de sauvegarde n'a été détecté pour le moment.</p>
+    </div>
+    {% endif %}
+
+    <section class="bkp-section-heading">
+        <div>
+            <span>04 / RESTORE VALIDATION</span>
+            <h2>Résultat du test de restauration</h2>
+            <p>Vérification de la récupération sur une base de données indépendante.</p>
+        </div>
+    </section>
+
+    <section class="bkp-restore-panel">
+        <div class="bkp-restore-main">
+            <div class="bkp-restore-symbol">
+                {% if backup_status.restore_test == "SUCCESS" %}
+                    ✓
+                {% else %}
+                    !
+                {% endif %}
+            </div>
+            <div>
+                <span class="bkp-restore-label">RESTORE TEST STATUS</span>
+                <h3 class="{% if backup_status.restore_test == 'SUCCESS' %}bkp-success-text{% else %}bkp-neutral-text{% endif %}">
+                    {{ "SUCCESS" if backup_status.restore_test == "SUCCESS" else "NOT TESTED" }}
+                </h3>
+                <p>
+                    {% if backup_status.restore_test == "SUCCESS" %}
+                        Le test de restauration est indiqué comme réussi.
+                    {% else %}
+                        Aucun test de restauration réussi n'est actuellement indiqué.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="bkp-restore-details">
+            <div>
+                <span>BASE RESTAURÉE</span>
+                <strong>{{ backup_status.restored_database or "Non disponible" }}</strong>
+            </div>
+            <div>
+                <span>ENREGISTREMENTS RÉCUPÉRÉS</span>
+                <strong>{{ backup_status.restored_records }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bkp-footer">
+        <div>
+            <span>DERNIÈRE MISE À JOUR</span>
+            <strong>{{ backup_status.generated_at or "Non disponible" }}</strong>
+        </div>
+        <p>SecureClient · Backup & Disaster Recovery</p>
+    </footer>
+
+</main>
+</body>
+</html>
+

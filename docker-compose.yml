@@ -1,0 +1,56 @@
+﻿
+services:
+  db:
+    image: mysql:8.4
+    container_name: secureclient-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  app:
+    build: .
+    container_name: secureclient-app
+    restart: unless-stopped
+    ports:
+      - "8080:5000"
+    volumes:
+      - ./data:/app/data:ro
+    environment:
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      VAULT_ADDR: http://secureclient-vault:8200
+      VAULT_TOKEN_FILE: /run/secrets/vault_token
+    secrets:
+      - vault_token
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  mysql_data:
+    external: true
+    name: secureclient_mysql_data
+
+secrets:
+  vault_token:
+    file: ./.vault-token
+
+

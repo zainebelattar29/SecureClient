@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureClient - Deployments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="sc-deployments">
+
+    <nav class="sc-navbar">
+        <a href="{{ url_for('dashboard') }}" class="sc-brand">
+            <span class="sc-brand-mark">S</span>
+            <span>Secure<span>Client</span></span>
+        </a>
+
+        <div class="sc-nav-links">
+            <a href="{{ url_for('dashboard') }}">Overview</a>
+            <a href="{{ url_for('clients') }}">Clients</a>
+            <a href="{{ url_for('security') }}">Security</a>
+            <a href="{{ url_for('infrastructure') }}">Infrastructure</a>
+            <a href="{{ url_for('deployments') }}" class="active">Deployments</a>
+            <a href="{{ url_for('monitoring') }}">Monitoring</a>
+            <a href="{{ url_for('backup') }}">Backup & PRA</a>
+        </div>
+
+        <div class="sc-nav-user">
+            <span class="sc-user-avatar">A</span>
+            <span class="sc-username">{{ username }}</span>
+            <form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="sc-logout">Déconnexion</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="dep-page">
+
+        <section class="dep-hero">
+            <div class="dep-hero-content">
+                <span class="dep-eyebrow">CLOUD PLATFORM / ENVIRONMENT</span>
+                <h1>Deployment Center</h1>
+                <p>
+                    Vue globale du déploiement, de l'architecture
+                    et des contrôles de sécurité de SecureClient.
+                </p>
+            </div>
+
+            <div class="dep-hero-icon">
+                <span>DEPLOY</span>
+                <strong>01</strong>
+                <small>ENVIRONMENT</small>
+            </div>
+        </section>
+
+        <section class="dep-section">
+            <div class="dep-section-heading">
+                <div>
+                    <span class="dep-kicker">ENVIRONMENT STATUS</span>
+                    <h2>État des services</h2>
+                    <p>Disponibilité des composants principaux de la plateforme.</p>
+                </div>
+                <span class="dep-live-label">
+                    <i></i> Vérification des services
+                </span>
+            </div>
+
+            <div class="dep-status-grid">
+
+                <article class="dep-status-card">
+                    <div class="dep-card-top">
+                        <span class="dep-service-icon">FL</span>
+                        <span class="dep-service-type">APPLICATION</span>
+                    </div>
+                    <p>Application Flask</p>
+                    <strong class="dep-status-value dep-status-ok">
+                        {{ app_status }}
+                    </strong>
+                    <small>Interface web accessible</small>
+                </article>
+
+                <article class="dep-status-card">
+                    <div class="dep-card-top">
+                        <span class="dep-service-icon">DB</span>
+                        <span class="dep-service-type">DATABASE</span>
+                    </div>
+                    <p>Base de données MySQL</p>
+                    <strong class="dep-status-value {% if db_status == 'Connecté' %}dep-status-ok{% else %}dep-status-error{% endif %}">
+                        {{ db_status }}
+                    </strong>
+                    <small>Connexion via la configuration Vault</small>
+                </article>
+
+                <article class="dep-status-card">
+                    <div class="dep-card-top">
+                        <span class="dep-service-icon">VH</span>
+                        <span class="dep-service-type">SECRETS MANAGER</span>
+                    </div>
+                    <p>HashiCorp Vault</p>
+                    <strong class="dep-status-value {% if vault_status == 'Opérationnel' %}dep-status-ok{% else %}dep-status-error{% endif %}">
+                        {{ vault_status }}
+                    </strong>
+                    <small>Service de gestion des secrets</small>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="dep-section">
+            <div class="dep-section-heading">
+                <div>
+                    <span class="dep-kicker">SYSTEM ARCHITECTURE</span>
+                    <h2>Architecture du déploiement</h2>
+                    <p>Organisation des composants dans l'environnement Docker.</p>
+                </div>
+            </div>
+
+            <div class="dep-architecture">
+                <article class="dep-component">
+                    <span class="dep-component-number">01</span>
+                    <span class="dep-component-icon">APP</span>
+                    <h3>Flask</h3>
+                    <p>Frontend / Backend</p>
+                    <div class="dep-component-detail">
+                        <span>Port hôte</span>
+                        <strong>8080</strong>
+                    </div>
+                    <div class="dep-component-detail">
+                        <span>Port conteneur</span>
+                        <strong>5000</strong>
+                    </div>
+                </article>
+
+                <div class="dep-connection">
+                    <span></span>
+                    <small>APPLICATION</small>
+                    <span></span>
+                </div>
+
+                <article class="dep-component">
+                    <span class="dep-component-number">02</span>
+                    <span class="dep-component-icon">DB</span>
+                    <h3>MySQL 8.4</h3>
+                    <p>Database Service</p>
+                    <div class="dep-component-detail">
+                        <span>Stockage</span>
+                        <strong>Volume Docker</strong>
+                    </div>
+                    <div class="dep-component-detail">
+                        <span>Type</span>
+                        <strong>Persistant</strong>
+                    </div>
+                </article>
+
+                <div class="dep-connection">
+                    <span></span>
+                    <small>SECRETS</small>
+                    <span></span>
+                </div>
+
+                <article class="dep-component dep-component-vault">
+                    <span class="dep-component-number">03</span>
+                    <span class="dep-component-icon">VH</span>
+                    <h3>Vault</h3>
+                    <p>Secrets Manager</p>
+                    <div class="dep-component-detail">
+                        <span>Engine</span>
+                        <strong>KV</strong>
+                    </div>
+                    <div class="dep-component-detail">
+                        <span>Path</span>
+                        <strong>secret/secureclient</strong>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="dep-section">
+            <div class="dep-section-heading">
+                <div>
+                    <span class="dep-kicker">SECURITY HARDENING</span>
+                    <h2>Mesures de sécurité</h2>
+                    <p>Protections appliquées à l'environnement applicatif.</p>
+                </div>
+                <span class="dep-count">05 CONTRÔLES</span>
+            </div>
+
+            <div class="dep-table-wrap">
+                <table class="dep-table">
+                    <thead>
+                        <tr>
+                            <th>Mesure</th>
+                            <th>Configuration</th>
+                            <th>Objectif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Utilisateur applicatif</td>
+                            <td><code>UID 10001 (non-root)</code></td>
+                            <td>Limiter les privilèges</td>
+                        </tr>
+                        <tr>
+                            <td>Privilèges Linux</td>
+                            <td><code>no-new-privileges</code></td>
+                            <td>Empêcher l'acquisition de privilèges supplémentaires</td>
+                        </tr>
+                        <tr>
+                            <td>Capacités Linux</td>
+                            <td><code>cap_drop: ALL</code></td>
+                            <td>Réduire la surface d'attaque</td>
+                        </tr>
+                        <tr>
+                            <td>Secrets Vault</td>
+                            <td><code>Fichier Docker secret</code></td>
+                            <td>Éviter l'exposition du token dans le code</td>
+                        </tr>
+                        <tr>
+                            <td>Base de données</td>
+                            <td><code>Volume Docker persistant</code></td>
+                            <td>Préserver les données lors des redémarrages</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dep-section">
+            <div class="dep-section-heading">
+                <div>
+                    <span class="dep-kicker">DOCKER COMPOSE</span>
+                    <h2>Configuration de sécurité</h2>
+                    <p>Paramètres de sécurité du conteneur applicatif SecureClient.</p>
+                </div>
+            </div>
+
+            <div class="dep-table-wrap">
+                <table class="dep-table">
+                    <thead>
+                        <tr>
+                            <th>Contrôle</th>
+                            <th>Valeur vérifiée</th>
+                            <th>Résultat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Utilisateur du conteneur</td>
+                            <td><code>10001:10001 (Non-root)</code></td>
+                            <td><span class="dep-compliance">Conforme</span></td>
+                        </tr>
+                        <tr>
+                            <td>Protection des privilèges</td>
+                            <td><code>no-new-privileges:true</code></td>
+                            <td><span class="dep-compliance">Activée</span></td>
+                        </tr>
+                        <tr>
+                            <td>Capacités Linux</td>
+                            <td><code>cap_drop: ALL</code></td>
+                            <td><span class="dep-compliance">Appliqué</span></td>
+                        </tr>
+                        <tr>
+                            <td>Politique de redémarrage</td>
+                            <td><code>unless-stopped</code></td>
+                            <td><span class="dep-compliance">Configurée</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="dep-note">
+                Les paramètres ci-dessus ont été vérifiés directement
+                à partir de la configuration du conteneur Docker actif.
+            </p>
+        </section>
+
+        <section class="dep-section">
+            <div class="dep-section-heading">
+                <div>
+                    <span class="dep-kicker">REQUEST FLOW</span>
+                    <h2>Chaîne de fonctionnement</h2>
+                    <p>Interaction entre l'application, le gestionnaire de secrets et la base de données.</p>
+                </div>
+            </div>
+
+            <div class="dep-flow">
+                <article class="dep-flow-step">
+                    <span>01</span>
+                    <div>
+                        <h3>Flask</h3>
+                        <p>Réception de la requête utilisateur</p>
+                    </div>
+                </article>
+
+                <div class="dep-flow-arrow">→</div>
+
+                <article class="dep-flow-step">
+                    <span>02</span>
+                    <div>
+                        <h3>Vault</h3>
+                        <p>Lecture des secrets autorisés</p>
+                    </div>
+                </article>
+
+                <div class="dep-flow-arrow">→</div>
+
+                <article class="dep-flow-step">
+                    <span>03</span>
+                    <div>
+                        <h3>MySQL</h3>
+                        <p>Connexion à la base de données</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <footer class="dep-footer">
+            <span>SecureClient</span>
+            <span>Deployment & Infrastructure Overview</span>
+        </footer>
+
+    </main>
+
+</body>
+</html>

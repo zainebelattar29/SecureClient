@@ -49,6 +49,15 @@ flowchart LR
 | Audit Trivy | 195 vulnérabilités, dont 0 critique et 47 élevées |
 | Identifiants dynamiques de démonstration | TTL 60 s|
 
+## Prérequis
+
+- Docker et Docker Compose
+- Un service HashiCorp Vault configuré et accessible
+- Un volume MySQL existant
+- Des variables d'environnement configurées localement
+
+Les mots de passe, tokens Vault, données clients et sauvegardes privées ne sont pas inclus dans ce dépôt pour des raisons de sécurité.
+
 ## Auteur
 
 Projet académique réalisé par **Zaineb EL ATTAR**, Master IRISTI — FST Settat, Université Hassan Ier.

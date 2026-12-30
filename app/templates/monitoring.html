@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureClient - Monitoring Center</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="sc-monitoring">
+
+<nav class="sc-navbar">
+    <a href="{{ url_for('dashboard') }}" class="sc-brand">
+        <span class="sc-brand-mark">S</span>
+        <span>Secure<span>Client</span></span>
+    </a>
+
+    <div class="sc-nav-links">
+        <a href="{{ url_for('dashboard') }}">Overview</a>
+        <a href="{{ url_for('clients') }}">Clients</a>
+        <a href="{{ url_for('security') }}">Security</a>
+        <a href="{{ url_for('infrastructure') }}">Infrastructure</a>
+        <a href="{{ url_for('monitoring') }}" class="active">Monitoring</a>
+        <a href="{{ url_for('backup') }}">Backup & PRA</a>
+    </div>
+
+    <div class="sc-nav-user">
+    <span class="sc-user-avatar">A</span>
+    <span>{{ username }}</span>
+    <form method="POST" action="{{ url_for('logout') }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="sc-logout"
+                style="background:none; border:0; cursor:pointer; font:inherit;">
+            Logout ↗
+        </button>
+    </form>
+</div>
+</nav>
+
+<main class="mon-page">
+
+    <header class="mon-hero">
+        <div>
+            <span class="mon-eyebrow">CLOUD OPERATIONS / OBSERVABILITY</span>
+            <h1>Monitoring <span>Center.</span></h1>
+            <p>Surveillance des performances et de la disponibilité de l'infrastructure Docker.</p>
+        </div>
+        <div class="mon-snapshot">
+            <span class="mon-live-dot"></span>
+            DOCKER SNAPSHOT
+        </div>
+    </header>
+
+    {% if error %}
+        <div class="mon-error">
+            <strong>Monitoring indisponible</strong>
+            <p>{{ error }}</p>
+        </div>
+    {% else %}
+
+    <section class="mon-section-label">
+        <div>
+            <span>01 / OVERVIEW</span>
+            <h2>Vue d'ensemble</h2>
+        </div>
+        <p>État général des ressources détectées</p>
+    </section>
+
+    <section class="mon-kpis">
+
+        <article class="mon-kpi mon-kpi-main">
+            <div class="mon-kpi-top">
+                <span>Total containers</span>
+                <span class="mon-kpi-icon">▦</span>
+            </div>
+            <strong>{{ containers|length }}</strong>
+            <small>Conteneurs détectés</small>
+            <div class="mon-kpi-bottom">INVENTAIRE GLOBAL</div>
+        </article>
+
+        <article class="mon-kpi">
+            <div class="mon-kpi-top">
+                <span>Running</span>
+                <span class="mon-status-dot green"></span>
+            </div>
+            <strong>{{ running_count }}</strong>
+            <small>Conteneurs actifs</small>
+            <div class="mon-kpi-bottom">OPÉRATIONNELS</div>
+        </article>
+
+        <article class="mon-kpi">
+            <div class="mon-kpi-top">
+                <span>Stopped</span>
+                <span class="mon-status-dot red"></span>
+            </div>
+            <strong>{{ stopped_count }}</strong>
+            <small>Conteneurs arrêtés</small>
+            <div class="mon-kpi-bottom">À SURVEILLER</div>
+        </article>
+
+        <article class="mon-kpi">
+            <div class="mon-kpi-top">
+                <span>CPU moyen</span>
+                <span class="mon-kpi-icon">⌁</span>
+            </div>
+            <strong>{{ avg_cpu }}<small class="mon-percent">%</small></strong>
+            <small>Sur les conteneurs actifs</small>
+            <div class="mon-kpi-bottom">UTILISATION CPU</div>
+        </article>
+
+    </section>
+
+    <section class="mon-section-label">
+        <div>
+            <span>02 / RESOURCE ANALYSIS</span>
+            <h2>Analyse des ressources</h2>
+        </div>
+        <p>Répartition par conteneur actif</p>
+    </section>
+
+    <section class="mon-resource-grid">
+
+        <article class="mon-panel">
+            <div class="mon-panel-heading">
+                <div>
+                    <span class="mon-panel-index">RESOURCE 01</span>
+                    <h3>Utilisation CPU</h3>
+                    <p>Charge processeur par conteneur</p>
+                </div>
+                <span class="mon-unit">CPU / %</span>
+            </div>
+
+            <div class="mon-resource-list">
+                {% for container in containers if container.state == 'running' %}
+                <div class="mon-resource-item">
+                    <div class="mon-resource-info">
+                        <strong>{{ container.name }}</strong>
+                        <span>
+                            {% if container.cpu_value is not none %}
+                                {{ container.cpu_value }}%
+                            {% else %}
+                                --
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="mon-progress">
+                        <div class="mon-progress-fill cpu-fill"
+                             style="width: {{ container.cpu_value if container.cpu_value is not none else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="mon-empty">Aucune donnée CPU disponible.</p>
+                {% endfor %}
+            </div>
+        </article>
+
+        <article class="mon-panel">
+            <div class="mon-panel-heading">
+                <div>
+                    <span class="mon-panel-index">RESOURCE 02</span>
+                    <h3>Utilisation Mémoire</h3>
+                    <p>Pourcentage de RAM utilisé</p>
+                </div>
+                <span class="mon-unit">RAM / %</span>
+            </div>
+
+            <div class="mon-resource-list">
+                {% for container in containers if container.state == 'running' %}
+                <div class="mon-resource-item">
+                    <div class="mon-resource-info">
+                        <strong>{{ container.name }}</strong>
+                        <span>
+                            {% if container.memory_value is not none %}
+                                {{ container.memory_value }}%
+                            {% else %}
+                                --
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="mon-progress">
+                        <div class="mon-progress-fill ram-fill"
+                             style="width: {{ container.memory_value if container.memory_value is not none else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="mon-empty">Aucune donnée mémoire disponible.</p>
+                {% endfor %}
+            </div>
+        </article>
+
+    </section>
+
+    <section class="mon-section-label">
+        <div>
+            <span>03 / CONTAINER INVENTORY</span>
+            <h2>Inventaire technique</h2>
+        </div>
+        <span class="mon-total-label">{{ containers|length }} conteneurs</span>
+    </section>
+
+    <section class="mon-panel mon-inventory">
+        <div class="mon-table-wrap">
+            <table class="mon-table">
+                <thead>
+                    <tr>
+                        <th>CONTENEUR</th>
+                        <th>IMAGE</th>
+                        <th>ÉTAT</th>
+                        <th>CPU</th>
+                        <th>MÉMOIRE</th>
+                        <th>PIDS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for container in containers %}
+                    <tr>
+                        <td>
+                            <div class="mon-container-name">
+                                <span class="mon-container-icon">▣</span>
+                                <div>
+                                    <strong>{{ container.name }}</strong>
+                                    <small>{{ container.id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="mon-image-cell">{{ container.image }}</td>
+                        <td>
+                            {% if container.state == 'running' %}
+                                <span class="mon-state running"><i></i> Running</span>
+                            {% else %}
+                                <span class="mon-state stopped"><i></i> Stopped</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ container.cpu if container.cpu else '--' }}</td>
+                        <td>{{ container.memory_pct if container.memory_pct else '--' }}</td>
+                        <td>{{ container.pids if container.pids else '--' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="mon-empty">Aucun conteneur disponible.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="mon-section-label">
+        <div>
+            <span>04 / SYSTEM EVENTS</span>
+            <h2>Alertes & événements</h2>
+        </div>
+    </section>
+
+    <section class="mon-panel mon-alerts">
+        <div class="mon-panel-heading">
+            <div>
+                <h3>État opérationnel</h3>
+                <p>Événements détectés dans le dernier snapshot</p>
+            </div>
+            {% if alerts %}
+                <span class="mon-alert-badge">{{ alerts|length }} alerte(s)</span>
+            {% else %}
+                <span class="mon-no-alert-badge">Aucune alerte</span>
+            {% endif %}
+        </div>
+
+        <div class="mon-alert-list">
+            {% for alert in alerts %}
+            <div class="mon-alert-row">
+                <span class="mon-alert-symbol">!</span>
+                <div class="mon-alert-description">
+                    <strong>{{ alert.name }}</strong>
+                    <p>{{ alert.status }}</p>
+                </div>
+                <span class="mon-state stopped"><i></i> Stopped</span>
+            </div>
+            {% else %}
+            <div class="mon-all-clear">
+                <span class="mon-check-symbol">✓</span>
+                <div>
+                    <strong>Aucun conteneur arrêté détecté</strong>
+                    <p>Tous les conteneurs du snapshot sont actifs.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer class="mon-footer">
+        <div>
+            <span class="mon-footer-label">DERNIÈRE COLLECTE</span>
+            <strong>{{ generated_at if generated_at else 'Non disponible' }}</strong>
+        </div>
+        <p>Source : Docker Stats Snapshot · Données ponctuelles, non temps réel</p>
+    </footer>
+
+    {% endif %}
+
+</main>
+</body>
+</html>

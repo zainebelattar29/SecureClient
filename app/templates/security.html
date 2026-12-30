@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureClient - Security Center</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="sc-security">
+
+    <nav class="sec-navbar">
+        <a href="{{ url_for('dashboard') }}" class="sec-brand">
+            <span class="sec-brand-mark">S</span>
+            <span>Secure<span>Client</span></span>
+        </a>
+
+        <div class="sec-nav-links">
+            <a href="{{ url_for('dashboard') }}">Overview</a>
+            <a href="{{ url_for('clients') }}">Clients</a>
+            <a href="{{ url_for('security') }}" class="active">Security</a>
+            <a href="{{ url_for('infrastructure') }}">Infrastructure</a>
+            <a href="{{ url_for('monitoring') }}">Monitoring</a>
+            <a href="{{ url_for('backup') }}">Backup & PRA</a>
+        </div>
+
+        <div class="sec-user">
+    <span class="sec-user-avatar">A</span>
+    <span>{{ username }}</span>
+    <form method="POST" action="{{ url_for('logout') }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="sec-logout"
+                style="background:none; border:0; cursor:pointer; font:inherit;">
+            Logout ↗
+        </button>
+    </form>
+</div>
+    </nav>
+
+    <main class="sec-container">
+
+        <section class="sec-page-heading">
+            <div>
+                <div class="sec-eyebrow">CLOUD SECURITY / ANALYSIS</div>
+                <h1>Security <span>Center</span></h1>
+                <p>Surveillance des vulnérabilités et analyse de la sécurité de SecureClient.</p>
+            </div>
+            <div class="sec-scan-indicator">
+                <span class="sec-status-dot"></span>
+                <div>
+                    <strong>TRIVY SCANNER</strong>
+                    <small>Dernier rapport enregistré</small>
+                </div>
+            </div>
+        </section>
+
+        {% if scan_error %}
+
+        <section class="sec-error">
+            <div class="sec-error-icon">!</div>
+            <div>
+                <strong>Analyse indisponible</strong>
+                <p>{{ scan_error }}</p>
+            </div>
+        </section>
+
+        {% else %}
+
+        <section class="sec-overview">
+
+            <div class="sec-total-card">
+                <div class="sec-total-top">
+                    <span class="sec-card-label">TOTAL DES VULNÉRABILITÉS</span>
+                    <span class="sec-total-icon">⌁</span>
+                </div>
+
+                <div class="sec-total-number">{{ total_vulnerabilities }}</div>
+
+                <div class="sec-total-bottom">
+                    <span>Résultats détectés dans l'image analysée</span>
+                    <span class="sec-total-caption">SCAN REPORT</span>
+                </div>
+            </div>
+
+            <div class="sec-severity-area">
+                <div class="sec-section-title">
+                    <div>
+                        <span class="sec-eyebrow">RISK DISTRIBUTION</span>
+                        <h2>Répartition par sévérité</h2>
+                    </div>
+                    <span class="sec-live-label">ANALYSIS</span>
+                </div>
+
+                <div class="sec-severity-grid">
+
+                    <article class="sec-severity-card critical">
+                        <div class="sec-severity-top">
+                            <span class="sec-severity-dot"></span>
+                            <span>Critical</span>
+                        </div>
+                        <strong>{{ severity_counts.CRITICAL }}</strong>
+                        <small>Critique</small>
+                    </article>
+
+                    <article class="sec-severity-card high">
+                        <div class="sec-severity-top">
+                            <span class="sec-severity-dot"></span>
+                            <span>High</span>
+                        </div>
+                        <strong>{{ severity_counts.HIGH }}</strong>
+                        <small>Élevée</small>
+                    </article>
+
+                    <article class="sec-severity-card medium">
+                        <div class="sec-severity-top">
+                            <span class="sec-severity-dot"></span>
+                            <span>Medium</span>
+                        </div>
+                        <strong>{{ severity_counts.MEDIUM }}</strong>
+                        <small>Moyenne</small>
+                    </article>
+
+                    <article class="sec-severity-card low">
+                        <div class="sec-severity-top">
+                            <span class="sec-severity-dot"></span>
+                            <span>Low</span>
+                        </div>
+                        <strong>{{ severity_counts.LOW }}</strong>
+                        <small>Faible</small>
+                    </article>
+
+                    <article class="sec-severity-card unknown">
+                        <div class="sec-severity-top">
+                            <span class="sec-severity-dot"></span>
+                            <span>Unknown</span>
+                        </div>
+                        <strong>{{ severity_counts.UNKNOWN }}</strong>
+                        <small>Non définie</small>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="sec-content-panel">
+            <div class="sec-panel-header">
+                <div>
+                    <span class="sec-eyebrow">SCAN INVENTORY / 01</span>
+                    <h2>Inventaire des composants</h2>
+                    <p>Packages inspectés et vulnérabilités détectées par composant.</p>
+                </div>
+                <span class="sec-panel-tag">TRIVY SCAN</span>
+            </div>
+
+            <div class="sec-package-highlight">
+                <div class="sec-package-icon">▤</div>
+                <div>
+                    <small>TOTAL DES PACKAGES ANALYSÉS</small>
+                    <strong>{{ total_packages }}</strong>
+                </div>
+            </div>
+
+            <div class="sec-table-scroll">
+                <table class="sec-table">
+                    <thead>
+                        <tr>
+                            <th>Composant</th>
+                            <th>Type</th>
+                            <th>Packages analysés</th>
+                            <th>Vulnérabilités</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for source in source_counts %}
+                        <tr>
+                            <td class="sec-component-name">{{ source.target }}</td>
+                            <td><span class="sec-type-label">{{ source.type }}</span></td>
+                            <td>{{ source.packages }}</td>
+                            <td><strong class="sec-count-value">{{ source.count }}</strong></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="sec-empty">Aucun résultat disponible.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="sec-content-panel sec-vulnerabilities-panel">
+            <div class="sec-panel-header">
+                <div>
+                    <span class="sec-eyebrow">VULNERABILITY DATABASE / 02</span>
+                    <h2>Top 15 Vulnerabilities</h2>
+                    <p>Détails des vulnérabilités classées par niveau de gravité.</p>
+                </div>
+                <span class="sec-panel-tag">CVE DETAILS</span>
+            </div>
+
+            <div class="sec-table-scroll">
+                <table class="sec-table sec-vulnerability-table">
+                    <thead>
+                        <tr>
+                            <th>CVE</th>
+                            <th>Package</th>
+                            <th>Version installée</th>
+                            <th>Version corrigée</th>
+                            <th>Sévérité</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vulnerability in top_vulnerabilities %}
+                        <tr>
+                            <td class="sec-cve">
+                                {% if vulnerability.url %}
+                                <a href="{{ vulnerability.url }}" target="_blank" rel="noopener noreferrer">
+                                    {{ vulnerability.id }} ↗
+                                </a>
+                                {% else %}
+                                {{ vulnerability.id }}
+                                {% endif %}
+                            </td>
+                            <td class="sec-component-name">{{ vulnerability.package }}</td>
+                            <td>{{ vulnerability.installed_version }}</td>
+                            <td>{{ vulnerability.fixed_version }}</td>
+                            <td>
+                                <span class="sec-severity-badge
+                                    {% if vulnerability.severity == 'CRITICAL' %}badge-critical
+                                    {% elif vulnerability.severity == 'HIGH' %}badge-high
+                                    {% elif vulnerability.severity == 'MEDIUM' %}badge-medium
+                                    {% elif vulnerability.severity == 'LOW' %}badge-low
+                                    {% else %}badge-unknown{% endif %}">
+                                    {{ vulnerability.severity }}
+                                </span>
+                            </td>
+                            <td class="sec-description">{{ vulnerability.title }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="sec-empty">Aucune vulnérabilité disponible.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% endif %}
+
+        <section class="sec-information">
+            <span class="sec-info-icon">i</span>
+            <div>
+                <strong>À propos de ce rapport</strong>
+                <p>Ces données représentent le dernier rapport Trivy enregistré. Elles ne constituent pas une analyse en temps réel.</p>
+            </div>
+        </section>
+
+        <footer class="sec-footer">
+            <span>SecureClient © 2026</span>
+            <span>Cloud Security & Infrastructure Management</span>
+        </footer>
+
+    </main>
+</body>
+</html>
