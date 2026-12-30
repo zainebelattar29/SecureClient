@@ -17,8 +17,6 @@ flowchart LR
     T["Trivy"] -. "Audit de l'image" .-> A
 ```
 
-L'environnement de démonstration est un laboratoire local orchestré avec Docker Compose, non un déploiement sur un cloud public.
-
 ## Technologies
 
 | Composant | Technologie |
@@ -40,11 +38,7 @@ L'environnement de démonstration est un laboratoire local orchestré avec Docke
 - Audit : analyse de l'image applicative avec Trivy.
 - Données : sauvegardes SQL planifiées, archivage chiffré et contrôle d'intégrité.
 
-Une démonstration distincte du moteur Database de Vault a testé des identifiants temporaires MySQL avec expiration et renouvellement. Un laboratoire Kubernetes indépendant a validé le principe du SecurityContext non-root ; SecureClient lui-même n'était pas déployé sur Kubernetes.
-
 ## Résultats de la démonstration
-
-Résultats historiques documentés lors de la soutenance, dans un environnement de test contrôlé.
 
 | Indicateur | Résultat |
 | --- | --- |
@@ -54,8 +48,6 @@ Résultats historiques documentés lors de la soutenance, dans un environnement 
 | Validation de la reprise | MySQL healthy, Dashboard et Clients HTTP 200, 10 enregistrements restaurés |
 | Audit Trivy | 195 vulnérabilités, dont 0 critique et 47 élevées |
 | Identifiants dynamiques de démonstration | TTL 60 s ; ancien accès refusé après expiration |
-
-L'absence de détection critique ne signifie pas que l'image est exempte de failles. Le RTO mesuré concerne le scénario de test présenté, pas une garantie en production ; le RPO est un objectif fondé sur la planification horaire des sauvegardes.
 
 ## Travaux futurs
 
