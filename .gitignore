@@ -1,0 +1,25 @@
+# Private material must never be committed
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*.sql
+*.sqlite*
+*.db
+*.7z
+*.zip
+*.tar*
+*.bak
+*.log
+secrets/
+backups/
+vault-data/
+mysql-data/
+data/
+app/
+__pycache__/
+.venv/
+venv/
