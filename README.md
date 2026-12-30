@@ -49,14 +49,8 @@ flowchart LR
 | Audit Trivy | 195 vulnérabilités, dont 0 critique et 47 élevées |
 | Identifiants dynamiques de démonstration | TTL 60 s ; ancien accès refusé après expiration |
 
-## Travaux futurs
 
-- Intégrer un pipeline GitHub Actions pour automatiser les tests et les audits.
-- Corriger et réévaluer les vulnérabilités remontées par Trivy.
-- Tester une restauration complète depuis une archive chiffrée distante avec gestion sécurisée des clés de récupération.
-- Renforcer le déploiement de production (TLS, contrôle réseau, Vault persistant et supervision).
-
-## Équipe
+## Auteur
 
 Projet académique réalisé par **Zaineb EL ATTAR**, Master IRISTI — FST Settat, Université Hassan Ier.
 
