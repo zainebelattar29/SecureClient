@@ -73,6 +73,6 @@ L'absence de détection critique ne signifie pas que l'image est exempte de fail
 
 ## Équipe
 
-Projet académique réalisé par **Zaineb EL ATTAR** et **Sana BELHAIBA**, Master IRISTI — FST Settat, Université Hassan Ier.
+Projet académique réalisé par **Zaineb EL ATTAR**, Master IRISTI — FST Settat, Université Hassan Ier.
 
 Encadrement : Pr. Abdelfattah Abassi.
